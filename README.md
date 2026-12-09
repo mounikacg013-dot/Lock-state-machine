@@ -2,7 +2,7 @@
 
 Project Description
 
-The Lock State Machine is an Arduino-based security system that uses password authentication to control door access. It uses a keypad to enter the password, an LCD to display status, and a servo motor to lock and unlock the door.
+The Lock State Machine is an Arduino-based security system that uses password authentication to control door access. It uses a keypad for password entry, an LCD for displaying status, and a servo motor to lock and unlock the door.
 
 Components Used
 
@@ -21,22 +21,22 @@ Technologies Used
 - Wokwi Simulator
 - Finite State Machine (FSM)
 
-Working Principle
-
-1. The system starts in the LOCKED state.
-2. The user enters a password using the keypad.
-3. Press "#" to verify the password.
-4. If correct, the servo unlocks the door and the green LED turns ON.
-5. If incorrect, the system remains locked and the buzzer gives an alert.
-6. After three incorrect attempts, the system enters LOCKOUT mode for 30 seconds.
-7. The door automatically locks after five seconds.
-
 FSM States
 
 - LOCKED: Door remains locked.
 - ENTERING: Accepts password input.
 - UNLOCKED: Grants access with the correct password.
 - LOCKOUT: Temporarily blocks access after three incorrect attempts.
+
+Working Principle
+
+1. Enter the password using the keypad.
+2. Press "#" to verify the password.
+3. If correct, the servo unlocks the door.
+4. The green LED indicates successful access.
+5. If incorrect, the buzzer gives an alert.
+6. After three incorrect attempts, the system enters LOCKOUT mode for 30 seconds.
+7. The door automatically locks after five seconds.
 
 Default Password
 
@@ -45,11 +45,18 @@ Default Password
 Features
 
 - Password-based authentication.
+- Four-state FSM operation.
 - Automatic locking and unlocking.
 - Three-attempt security limit.
 - LCD status display.
 - LED and buzzer indications.
 - Automatic relocking.
+
+Wokwi Simulation
+
+Explore the complete project and run the simulation:
+
+"Click Here to View Lock State Machine Simulation" (https://wokwi.com/projects/482952535566287873)
 
 Applications
 
