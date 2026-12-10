@@ -1,74 +1,134 @@
-🔐 Lock State Machine Using Arduino
+# 🔐 Arduino Keypad Door Lock
 
-Project Description
+A PIN-controlled door lock built on an **Arduino Uno**, simulated in [Wokwi](https://wokwi.com). Enter a code on a 4x4 keypad, and a servo unlocks the door. Wrong codes trigger a buzzer, and three failed attempts lock the system out for 30 seconds.
 
-The Lock State Machine is an Arduino-based security system that uses password authentication to control door access. It uses a keypad for password entry, an LCD for displaying status, and a servo motor to lock and unlock the door.
+> Author: **Mounika**
 
-Components Used
+▶️ **[Try it live in Wokwi](https://wokwi.com/projects/482952535566287873)**
 
-- Arduino Uno
-- 4×4 Keypad
-- 16×2 I2C LCD
-- Servo Motor
-- Red and Green LEDs
-- Buzzer
-- 220Ω Resistors
+## Features
 
-Technologies Used
+- 4x4 membrane keypad for PIN entry (`#` to submit, `*` to clear or re-lock)
+- 16x2 I2C LCD showing status, entered digits and lockout countdown
+- Servo-driven lock (0° locked, 90° unlocked)
+- Red LED = locked, green LED = unlocked, red LED blinks during lockout
+- Buzzer feedback for key presses, success, and wrong codes
+- Auto re-lock after 5 seconds
+- Entry timeout after 10 seconds of inactivity
+- 3 wrong attempts triggers a 30 second lockout
+- Non-blocking design using `millis()` and a simple state machine
 
-- Arduino Programming (C++)
-- Embedded Systems
-- Wokwi Simulator
-- Finite State Machine (FSM)
+## Hardware
 
-FSM States
+| Component | Qty |
+|---|---|
+| Arduino Uno | 1 |
+| 4x4 membrane keypad | 1 |
+| 16x2 LCD with I2C backpack (address `0x27`) | 1 |
+| SG90-style servo | 1 |
+| Red LED | 1 |
+| Green LED | 1 |
+| 220 Ω resistor | 2 |
+| Piezo buzzer | 1 |
 
-- LOCKED: Door remains locked.
-- ENTERING: Accepts password input.
-- UNLOCKED: Grants access with the correct password.
-- LOCKOUT: Temporarily blocks access after three incorrect attempts.
+## Wiring
 
-Working Principle
+| Part | Pin | Arduino |
+|---|---|---|
+| Keypad rows R1-R4 | | D9, D8, D7, D6 |
+| Keypad columns C1-C4 | | D5, D4, D3, D2 |
+| LCD | SDA / SCL | A4 / A5 |
+| LCD | VCC / GND | 5V / GND |
+| Servo | PWM | D10 |
+| Servo | V+ / GND | 5V / GND |
+| Red LED | anode (via 220 Ω) | D11 |
+| Green LED | anode (via 220 Ω) | D12 |
+| Buzzer | + | D13 |
+| LEDs and buzzer | cathode / − | GND |
 
-1. Enter the password using the keypad.
-2. Press "#" to verify the password.
-3. If correct, the servo unlocks the door.
-4. The green LED indicates successful access.
-5. If incorrect, the buzzer gives an alert.
-6. After three incorrect attempts, the system enters LOCKOUT mode for 30 seconds.
-7. The door automatically locks after five seconds.
+The full circuit is in [`diagram.json`](diagram.json).
 
-Default Password
+## Libraries
 
-"1234"
+- [Keypad](https://github.com/Chris--A/Keypad)
+- [LiquidCrystal_I2C](https://github.com/johnrickman/LiquidCrystal_I2C)
+- Servo (built in to the Arduino IDE)
+- Wire (built in to the Arduino IDE)
 
-Features
+For Wokwi, add these to `libraries.txt`:
 
-- Password-based authentication.
-- Four-state FSM operation.
-- Automatic locking and unlocking.
-- Three-attempt security limit.
-- LCD status display.
-- LED and buzzer indications.
-- Automatic relocking.
+```
+Keypad
+LiquidCrystal I2C
+Servo
+```
 
-Wokwi Simulation
+## Getting started
 
-Explore the complete project and run the simulation:
+### Run in Wokwi
 
-"Click Here to View Lock State Machine Simulation" (https://wokwi.com/projects/482952535566287873)
+Open the [live project](https://wokwi.com/projects/482952535566287873) and press **Start Simulation**.
 
-Applications
+To run your own copy instead:
 
-- Smart door locks.
-- Home security systems.
-- Electronic lockers.
-- Access control systems.
+1. Create a new Arduino Uno project at [wokwi.com](https://wokwi.com).
+2. Replace the contents of `sketch.ino` and `diagram.json` with the files from this repo.
+3. Add the libraries listed above to `libraries.txt`.
+4. Press **Start Simulation**.
 
-Conclusion
+### Run on real hardware
 
-This project demonstrates the use of a Finite State Machine in an Arduino-based security system, combining password verification and automatic door control.
+1. Wire the circuit as shown above.
+2. Install the libraries through the Arduino IDE Library Manager.
+3. Open `sketch.ino` and upload it to your Uno.
 
-Author
+## Usage
 
-Mounika
+| Action | Result |
+|---|---|
+| Type the code, then press `#` | Checks the PIN |
+| Press `*` | Clears the entry, or re-locks when unlocked |
+| Correct PIN (default `1234`) | Servo unlocks, green LED on, re-locks after 5 s |
+| Wrong PIN | Buzzer sounds, attempt count goes up |
+| 3 wrong PINs | 30 s lockout with countdown on the LCD |
+
+## Configuration
+
+Edit the constants at the top of the sketch:
+
+```cpp
+const char PASSCODE[] = "1234";
+const byte MAX_ATTEMPTS = 3;
+const unsigned long RELOCK_MS = 5000;
+const unsigned long LOCKOUT_MS = 30000;
+const unsigned long ENTRY_TIMEOUT_MS = 10000;
+const int SERVO_LOCKED = 0;
+const int SERVO_UNLOCKED = 90;
+const bool SHOW_DIGITS = true;   // false = show * instead of numbers
+```
+
+## How it works
+
+```
+LOCKED ──key──▶ ENTERING ──correct PIN──▶ UNLOCKED ──5 s / *──▶ LOCKED
+                   │                                              ▲
+                   └─ wrong PIN x3 ──▶ LOCKOUT ──30 s─────────────┘
+```
+
+## Notes and limitations
+
+- The PIN is hard-coded and stored in flash. This is a learning project, not a security product.
+- The lockout resets if the board loses power.
+- With a real servo, use a separate 5V supply (shared GND) to avoid resets and LCD glitches from current spikes.
+- Set `SHOW_DIGITS` to `false` so the PIN isn't displayed on the LCD.
+
+## Ideas for improvement
+
+- Store the PIN and attempt counter in EEPROM
+- Add a "change PIN" mode
+- Log access attempts to the Serial Monitor or an SD card
+- Add an RFID or fingerprint second factor
+
+## License
+
+Released under the [MIT License](LICENSE).
